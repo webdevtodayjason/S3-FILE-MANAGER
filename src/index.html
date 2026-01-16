@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src https:;">
+  <title>DirectStay Media Files</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --ds-dark: #1a1a2e;
+      --ds-darker: #16213e;
+      --ds-gray: #1f2937;
+      --ds-light-gray: #374151;
+      --ds-accent: #4f46e5;
+      --ds-accent-light: #6366f1;
+      --ds-silver: #9ca3af;
+      --ds-text: #f9fafb;
+      --ds-success: #10b981;
+      --ds-warning: #f59e0b;
+      --ds-error: #ef4444;
+      --ds-blue: #3b82f6;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--ds-dark);
+      color: var(--ds-text);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--ds-darker) 0%, var(--ds-gray) 100%);
+      padding: 12px 24px;
+      padding-left: 90px; /* Space for traffic light buttons */
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--ds-light-gray);
+      -webkit-app-region: drag;
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+    }
+
+    .logo-divider {
+      width: 1px;
+      height: 28px;
+      background: var(--ds-light-gray);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--ds-text) 0%, var(--ds-accent-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--ds-silver);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      -webkit-app-region: no-drag;
+    }
+
+    .connection-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--ds-gray);
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ds-error);
+    }
+
+    .status-dot.connected {
+      background: var(--ds-success);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--ds-accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--ds-accent-light);
+    }
+
+    .btn-danger {
+      background: var(--ds-error);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .btn-secondary {
+      background: var(--ds-light-gray);
+      color: var(--ds-text);
+    }
+
+    .btn-secondary:hover {
+      background: #4b5563;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: var(--ds-darker);
+      border-right: 1px solid var(--ds-light-gray);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--ds-light-gray);
+    }
+
+    .sidebar-header h3 {
+      font-size: 14px;
+      color: var(--ds-silver);
+      margin-bottom: 8px;
+    }
+
+    .bucket-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ds-accent-light);
+    }
+
+    .stats-panel {
+      padding: 16px;
+      border-bottom: 1px solid var(--ds-light-gray);
+    }
+
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 13px;
+    }
+
+    .stat-label {
+      color: var(--ds-silver);
+    }
+
+    .stat-value {
+      font-weight: 600;
+    }
+
+    .folder-tree {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    /* File Browser */
+    .file-browser {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .browser-toolbar {
+      padding: 12px 20px;
+      background: var(--ds-gray);
+      border-bottom: 1px solid var(--ds-light-gray);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      overflow-x: auto;
+    }
+
+    .breadcrumb-item {
+      padding: 4px 8px;
+      background: var(--ds-light-gray);
+      border-radius: 4px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .breadcrumb-item:hover {
+      background: var(--ds-accent);
+    }
+
+    .breadcrumb-separator {
+      color: var(--ds-silver);
+    }
+
+    .file-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+    }
+
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .file-item {
+      background: var(--ds-gray);
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 2px solid transparent;
+      position: relative;
+    }
+
+    .file-item:hover {
+      background: var(--ds-light-gray);
+      border-color: var(--ds-accent);
+    }
+
+    .file-item.selected {
+      border-color: var(--ds-accent);
+      background: rgba(79, 70, 229, 0.2);
+    }
+
+    .file-checkbox {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 2px solid var(--ds-silver);
+      background: var(--ds-dark);
+      cursor: pointer;
+    }
+
+    .file-item.selected .file-checkbox {
+      background: var(--ds-accent);
+      border-color: var(--ds-accent);
+    }
+
+    .file-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .file-thumbnail {
+      width: 100%;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      background: var(--ds-dark);
+    }
+
+    .file-name {
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      word-break: break-word;
+      line-height: 1.3;
+    }
+
+    .file-meta {
+      font-size: 11px;
+      color: var(--ds-silver);
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    /* Preview Panel */
+    .preview-panel {
+      width: 350px;
+      background: var(--ds-darker);
+      border-left: 1px solid var(--ds-light-gray);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-panel.hidden {
+      display: none;
+    }
+
+    .preview-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--ds-light-gray);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .preview-header h3 {
+      font-size: 14px;
+    }
+
+    .preview-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .preview-image {
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preview-info {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .preview-info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .preview-info-label {
+      font-size: 11px;
+      color: var(--ds-silver);
+      text-transform: uppercase;
+    }
+
+    .preview-info-value {
+      font-size: 13px;
+      word-break: break-all;
+    }
+
+    .preview-actions {
+      padding: 16px;
+      border-top: 1px solid var(--ds-light-gray);
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Connect Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-overlay.hidden {
+      display: none;
+    }
+
+    .modal {
+      background: var(--ds-gray);
+      border-radius: 12px;
+      padding: 24px;
+      width: 420px;
+      max-width: 90%;
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--ds-silver);
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--ds-dark);
+      border: 1px solid var(--ds-light-gray);
+      border-radius: 6px;
+      color: var(--ds-text);
+      font-size: 14px;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--ds-accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+    }
+
+    /* Loading */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      color: var(--ds-silver);
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--ds-light-gray);
+      border-top-color: var(--ds-accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 12px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      color: var(--ds-silver);
+    }
+
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .empty-state h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: var(--ds-text);
+    }
+
+    /* Selection Bar */
+    .selection-bar {
+      padding: 12px 20px;
+      background: var(--ds-accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .selection-bar.hidden {
+      display: none;
+    }
+
+    .selection-info {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .selection-actions {
+      display: flex;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-section">
+        <img src="../assets/TC-Logo-ICON-1024-no-bg.png" alt="Titanium" class="logo">
+        <div class="logo-divider"></div>
+        <img src="../assets/directstay-logo.png" alt="DirectStay" class="logo" style="width: 32px; height: 32px;">
+        <div class="brand-text">
+          <span class="brand-name">S3 Bucket Manager</span>
+          <span class="brand-subtitle">Media File Browser</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="connection-status">
+          <div class="status-dot" id="statusDot"></div>
+          <span id="statusText">Disconnected</span>
+        </div>
+        <button class="btn btn-primary" id="connectBtn">Connect</button>
+        <button class="btn btn-secondary" id="disconnectBtn" style="display: none;">Disconnect</button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar" style="display: none;">
+        <div class="sidebar-header">
+          <h3>Connected Bucket</h3>
+          <div class="bucket-name" id="bucketName">-</div>
+        </div>
+        <div class="stats-panel">
+          <div class="stat-item">
+            <span class="stat-label">Total Files</span>
+            <span class="stat-value" id="totalFiles">-</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Total Size</span>
+            <span class="stat-value" id="totalSize">-</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- File Browser -->
+      <main class="file-browser">
+        <!-- Selection Bar -->
+        <div class="selection-bar hidden" id="selectionBar">
+          <span class="selection-info"><span id="selectedCount">0</span> items selected</span>
+          <div class="selection-actions">
+            <button class="btn btn-secondary" id="clearSelectionBtn">Clear Selection</button>
+            <button class="btn btn-danger" id="deleteSelectedBtn">Delete Selected</button>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="browser-toolbar" id="toolbar" style="display: none;">
+          <div class="breadcrumb" id="breadcrumb"></div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
+            <div style="position: relative;">
+              <input type="text" id="searchInput" placeholder="Search files..." style="padding: 8px 12px; padding-left: 32px; background: var(--ds-dark); border: 1px solid var(--ds-light-gray); border-radius: 6px; color: var(--ds-text); font-size: 13px; width: 200px;">
+              <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--ds-silver);">🔍</span>
+            </div>
+            <button class="btn btn-secondary" id="newFolderBtn">📁 New Folder</button>
+            <button class="btn btn-primary" id="uploadBtn">📤 Upload</button>
+            <button class="btn btn-secondary" id="refreshBtn">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <!-- File List -->
+        <div class="file-list" id="fileList">
+          <div class="empty-state" id="emptyState">
+            <div class="empty-state-icon">📁</div>
+            <h3>Connect to S3</h3>
+            <p>Click "Connect" to browse your S3 bucket</p>
+          </div>
+        </div>
+      </main>
+
+      <!-- Preview Panel -->
+      <aside class="preview-panel hidden" id="previewPanel">
+        <div class="preview-header">
+          <h3>File Preview</h3>
+          <button class="btn btn-secondary" id="closePreviewBtn">×</button>
+        </div>
+        <div class="preview-content" id="previewContent"></div>
+        <div class="preview-actions">
+          <button class="btn btn-primary" id="openInBrowserBtn">Open in Browser</button>
+          <button class="btn btn-danger" id="deleteFileBtn">Delete</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay hidden" id="deleteModal">
+    <div class="modal" style="border: 2px solid var(--ds-error); background: linear-gradient(180deg, #1f1215 0%, var(--ds-gray) 100%);">
+      <div style="text-align: center; margin-bottom: 20px;">
+        <div style="font-size: 48px; margin-bottom: 8px;">☢️</div>
+        <h2 style="color: var(--ds-error); font-size: 24px; text-transform: uppercase; letter-spacing: 2px;">DANGER ZONE</h2>
+      </div>
+      <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--ds-error); border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+        <p id="deleteMessage" style="line-height: 1.6; color: var(--ds-text);"></p>
+      </div>
+      <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid var(--ds-warning); border-radius: 8px; padding: 12px; margin-bottom: 20px;">
+        <p style="font-size: 13px; color: var(--ds-warning); margin: 0; display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 18px;">⚠️</span>
+          <span><strong>WARNING:</strong> This action cannot be undone and may break the live website!</span>
+        </p>
+      </div>
+      <div class="form-group">
+        <label for="deleteConfirmInput" style="font-size: 14px;">To confirm, type <strong id="deleteConfirmText" style="color: var(--ds-error); font-family: monospace; background: var(--ds-dark); padding: 2px 8px; border-radius: 4px;">DELETE</strong> below:</label>
+        <input type="text" id="deleteConfirmInput" placeholder="Type DELETE to confirm" autocomplete="off" style="border-color: var(--ds-error); text-align: center; font-size: 16px; letter-spacing: 2px;">
+      </div>
+      <div class="modal-actions" style="margin-top: 20px;">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn" style="flex: 1;">Cancel (Safe)</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn" disabled style="flex: 1; opacity: 0.5;">🗑️ Delete Forever</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Folder Modal -->
+  <div class="modal-overlay hidden" id="newFolderModal">
+    <div class="modal">
+      <h2>📁 Create New Folder</h2>
+      <form id="newFolderForm">
+        <div class="form-group">
+          <label for="folderName">Folder Name</label>
+          <input type="text" id="folderName" placeholder="my-folder" required pattern="[a-zA-Z0-9_\-\.]+" title="Letters, numbers, dashes, underscores, and dots only">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelNewFolderBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Folder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Connect Modal -->
+  <div class="modal-overlay hidden" id="connectModal">
+    <div class="modal">
+      <h2>Connect to S3</h2>
+      <form id="connectForm">
+        <div class="form-group">
+          <label for="bucket">Bucket Name</label>
+          <input type="text" id="bucket" placeholder="my-bucket" required>
+        </div>
+        <div class="form-group">
+          <label for="region">Region</label>
+          <input type="text" id="region" placeholder="us-east-1" value="us-east-1" required>
+        </div>
+        <div class="form-group">
+          <label for="accessKeyId">Access Key ID</label>
+          <input type="text" id="accessKeyId" required>
+        </div>
+        <div class="form-group">
+          <label for="secretAccessKey">Secret Access Key</label>
+          <input type="password" id="secretAccessKey" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelConnectBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Connect</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let currentPrefix = '';
+    let selectedFiles = new Set();
+    let currentPreviewFile = null;
+    let isConnected = false;
+    let currentFileData = null; // Store current folder data for filtering
+    let searchQuery = '';
+
+    // DOM Elements
+    const elements = {
+      statusDot: document.getElementById('statusDot'),
+      statusText: document.getElementById('statusText'),
+      connectBtn: document.getElementById('connectBtn'),
+      disconnectBtn: document.getElementById('disconnectBtn'),
+      sidebar: document.getElementById('sidebar'),
+      bucketName: document.getElementById('bucketName'),
+      totalFiles: document.getElementById('totalFiles'),
+      totalSize: document.getElementById('totalSize'),
+      toolbar: document.getElementById('toolbar'),
+      breadcrumb: document.getElementById('breadcrumb'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      fileList: document.getElementById('fileList'),
+      emptyState: document.getElementById('emptyState'),
+      selectionBar: document.getElementById('selectionBar'),
+      selectedCount: document.getElementById('selectedCount'),
+      clearSelectionBtn: document.getElementById('clearSelectionBtn'),
+      deleteSelectedBtn: document.getElementById('deleteSelectedBtn'),
+      previewPanel: document.getElementById('previewPanel'),
+      previewContent: document.getElementById('previewContent'),
+      closePreviewBtn: document.getElementById('closePreviewBtn'),
+      openInBrowserBtn: document.getElementById('openInBrowserBtn'),
+      deleteFileBtn: document.getElementById('deleteFileBtn'),
+      connectModal: document.getElementById('connectModal'),
+      connectForm: document.getElementById('connectForm'),
+      cancelConnectBtn: document.getElementById('cancelConnectBtn'),
+      deleteModal: document.getElementById('deleteModal'),
+      deleteMessage: document.getElementById('deleteMessage'),
+      deleteConfirmInput: document.getElementById('deleteConfirmInput'),
+      cancelDeleteBtn: document.getElementById('cancelDeleteBtn'),
+      confirmDeleteBtn: document.getElementById('confirmDeleteBtn'),
+      searchInput: document.getElementById('searchInput'),
+      uploadBtn: document.getElementById('uploadBtn'),
+      newFolderBtn: document.getElementById('newFolderBtn'),
+      newFolderModal: document.getElementById('newFolderModal'),
+      newFolderForm: document.getElementById('newFolderForm'),
+      folderName: document.getElementById('folderName'),
+      cancelNewFolderBtn: document.getElementById('cancelNewFolderBtn')
+    };
+
+    // Delete confirmation state
+    let pendingDeleteAction = null;
+
+    // Event Listeners
+    elements.connectBtn.addEventListener('click', () => {
+      elements.connectModal.classList.remove('hidden');
+    });
+
+    elements.cancelConnectBtn.addEventListener('click', () => {
+      elements.connectModal.classList.add('hidden');
+    });
+
+    elements.connectForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const config = {
+        bucket: document.getElementById('bucket').value,
+        region: document.getElementById('region').value,
+        accessKeyId: document.getElementById('accessKeyId').value,
+        secretAccessKey: document.getElementById('secretAccessKey').value
+      };
+
+      const result = await window.api.connectS3(config);
+      if (result.success) {
+        elements.connectModal.classList.add('hidden');
+        setConnected(config.bucket);
+        loadFolder('');
+        loadStats();
+      } else {
+        alert('Connection failed: ' + result.error);
+      }
+    });
+
+    elements.disconnectBtn.addEventListener('click', async () => {
+      await window.api.disconnect();
+      setDisconnected();
+    });
+
+    elements.refreshBtn.addEventListener('click', () => loadFolder(currentPrefix));
+
+    // Search functionality
+    elements.searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value.toLowerCase();
+      if (currentFileData) {
+        renderFileList(currentFileData, searchQuery);
+      }
+    });
+
+    // Upload functionality
+    elements.uploadBtn.addEventListener('click', async () => {
+      if (!isConnected) {
+        alert('Please connect to S3 first');
+        return;
+      }
+
+      const result = await window.api.showOpenDialog();
+      if (!result.success || result.canceled) return;
+
+      const files = result.files;
+      let uploadedCount = 0;
+      let failedCount = 0;
+
+      for (const file of files) {
+        const key = currentPrefix + file.name;
+        const uploadResult = await window.api.uploadFile(key, file.path);
+        if (uploadResult.success) {
+          uploadedCount++;
+        } else {
+          failedCount++;
+          console.error(`Failed to upload ${file.name}: ${uploadResult.error}`);
+        }
+      }
+
+      if (uploadedCount > 0) {
+        loadFolder(currentPrefix);
+        loadStats();
+      }
+
+      if (failedCount > 0) {
+        alert(`Uploaded ${uploadedCount} file(s). ${failedCount} file(s) failed.`);
+      }
+    });
+
+    // New Folder functionality
+    elements.newFolderBtn.addEventListener('click', () => {
+      if (!isConnected) {
+        alert('Please connect to S3 first');
+        return;
+      }
+      elements.folderName.value = '';
+      elements.newFolderModal.classList.remove('hidden');
+      elements.folderName.focus();
+    });
+
+    elements.cancelNewFolderBtn.addEventListener('click', () => {
+      elements.newFolderModal.classList.add('hidden');
+    });
+
+    elements.newFolderForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const folderName = elements.folderName.value.trim();
+      if (!folderName) return;
+
+      const folderKey = currentPrefix + folderName + '/';
+      const result = await window.api.createFolder(folderKey);
+
+      if (result.success) {
+        elements.newFolderModal.classList.add('hidden');
+        loadFolder(currentPrefix);
+      } else {
+        alert('Failed to create folder: ' + result.error);
+      }
+    });
+
+    elements.clearSelectionBtn.addEventListener('click', () => {
+      selectedFiles.clear();
+      updateSelection();
+      renderFileList();
+    });
+
+    elements.deleteSelectedBtn.addEventListener('click', () => {
+      const keys = Array.from(selectedFiles);
+      showDeleteConfirmation(
+        `You are about to permanently delete <strong>${keys.length} file(s)</strong>.<br><br>These files will be removed from the S3 bucket and cannot be recovered.`,
+        async () => {
+          const result = await window.api.deleteFiles(keys);
+          if (result.success) {
+            selectedFiles.clear();
+            updateSelection();
+            loadFolder(currentPrefix);
+            loadStats();
+          } else {
+            alert('Delete failed: ' + result.error);
+          }
+        }
+      );
+    });
+
+    // Delete modal handlers
+    elements.cancelDeleteBtn.addEventListener('click', () => {
+      elements.deleteModal.classList.add('hidden');
+      elements.deleteConfirmInput.value = '';
+      elements.confirmDeleteBtn.disabled = true;
+      elements.confirmDeleteBtn.style.opacity = '0.5';
+      pendingDeleteAction = null;
+    });
+
+    elements.deleteConfirmInput.addEventListener('input', (e) => {
+      const isValid = e.target.value.toUpperCase() === 'DELETE';
+      elements.confirmDeleteBtn.disabled = !isValid;
+      elements.confirmDeleteBtn.style.opacity = isValid ? '1' : '0.5';
+    });
+
+    elements.confirmDeleteBtn.addEventListener('click', async () => {
+      if (pendingDeleteAction) {
+        elements.deleteModal.classList.add('hidden');
+        elements.deleteConfirmInput.value = '';
+        elements.confirmDeleteBtn.disabled = true;
+        elements.confirmDeleteBtn.style.opacity = '0.5';
+        await pendingDeleteAction();
+        pendingDeleteAction = null;
+      }
+    });
+
+    function showDeleteConfirmation(message, action) {
+      elements.deleteMessage.innerHTML = message;
+      elements.deleteConfirmInput.value = '';
+      elements.confirmDeleteBtn.disabled = true;
+      elements.confirmDeleteBtn.style.opacity = '0.5';
+      pendingDeleteAction = action;
+      elements.deleteModal.classList.remove('hidden');
+      elements.deleteConfirmInput.focus();
+    }
+
+    elements.closePreviewBtn.addEventListener('click', () => {
+      elements.previewPanel.classList.add('hidden');
+      currentPreviewFile = null;
+    });
+
+    elements.openInBrowserBtn.addEventListener('click', async () => {
+      if (currentPreviewFile) {
+        const result = await window.api.getPreviewUrl(currentPreviewFile.key);
+        if (result.success) {
+          window.api.openExternal(result.url);
+        }
+      }
+    });
+
+    elements.deleteFileBtn.addEventListener('click', () => {
+      if (currentPreviewFile) {
+        showDeleteConfirmation(
+          `You are about to permanently delete:<br><br><strong style="word-break: break-all;">${currentPreviewFile.name}</strong><br><br>This file will be removed from the S3 bucket and cannot be recovered.`,
+          async () => {
+            const result = await window.api.deleteFile(currentPreviewFile.key);
+            if (result.success) {
+              elements.previewPanel.classList.add('hidden');
+              currentPreviewFile = null;
+              loadFolder(currentPrefix);
+              loadStats();
+            } else {
+              alert('Delete failed: ' + result.error);
+            }
+          }
+        );
+      }
+    });
+
+    // Listen for config loaded
+    window.api.onConfigLoaded((config) => {
+      if (config.hasCredentials) {
+        setConnected(config.bucket);
+        loadFolder('');
+        loadStats();
+      }
+    });
+
+    // Functions
+    function setConnected(bucket) {
+      isConnected = true;
+      elements.statusDot.classList.add('connected');
+      elements.statusText.textContent = 'Connected';
+      elements.connectBtn.style.display = 'none';
+      elements.disconnectBtn.style.display = 'block';
+      elements.sidebar.style.display = 'flex';
+      elements.toolbar.style.display = 'flex';
+      elements.bucketName.textContent = bucket;
+      elements.emptyState.style.display = 'none';
+    }
+
+    function setDisconnected() {
+      isConnected = false;
+      elements.statusDot.classList.remove('connected');
+      elements.statusText.textContent = 'Disconnected';
+      elements.connectBtn.style.display = 'block';
+      elements.disconnectBtn.style.display = 'none';
+      elements.sidebar.style.display = 'none';
+      elements.toolbar.style.display = 'none';
+      elements.previewPanel.classList.add('hidden');
+      elements.fileList.innerHTML = '';
+      elements.emptyState.style.display = 'flex';
+      elements.fileList.appendChild(elements.emptyState);
+      selectedFiles.clear();
+      updateSelection();
+    }
+
+    async function loadFolder(prefix) {
+      currentPrefix = prefix;
+      elements.fileList.innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+
+      const result = await window.api.listObjects(prefix);
+      if (result.success) {
+        currentFileData = result.data; // Store data for filtering
+        searchQuery = ''; // Reset search
+        elements.searchInput.value = '';
+        renderBreadcrumb(prefix);
+        renderFileList(result.data);
+      } else {
+        elements.fileList.innerHTML = `<div class="empty-state"><h3>Error</h3><p>${result.error}</p></div>`;
+      }
+    }
+
+    async function loadStats() {
+      const result = await window.api.getStats('');
+      if (result.success) {
+        elements.totalFiles.textContent = result.data.totalFiles.toLocaleString();
+        elements.totalSize.textContent = formatBytes(result.data.totalSize);
+      }
+    }
+
+    function renderBreadcrumb(prefix) {
+      const parts = prefix.split('/').filter(Boolean);
+      let html = '<span class="breadcrumb-item" data-prefix="">Root</span>';
+
+      let currentPath = '';
+      for (const part of parts) {
+        currentPath += part + '/';
+        html += `<span class="breadcrumb-separator">/</span>`;
+        html += `<span class="breadcrumb-item" data-prefix="${currentPath}">${part}</span>`;
+      }
+
+      elements.breadcrumb.innerHTML = html;
+
+      elements.breadcrumb.querySelectorAll('.breadcrumb-item').forEach(item => {
+        item.addEventListener('click', () => {
+          loadFolder(item.dataset.prefix);
+        });
+      });
+    }
+
+    function renderFileList(data, filterQuery = '') {
+      if (!data) {
+        elements.fileList.innerHTML = '';
+        return;
+      }
+
+      let { folders, files } = data;
+
+      // Apply search filter
+      if (filterQuery) {
+        folders = folders.filter(f => f.name.toLowerCase().includes(filterQuery));
+        files = files.filter(f => f.name.toLowerCase().includes(filterQuery));
+      }
+
+      if (folders.length === 0 && files.length === 0) {
+        if (filterQuery) {
+          elements.fileList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><h3>No Results</h3><p>No files or folders match your search</p></div>';
+        } else {
+          elements.fileList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📂</div><h3>Empty Folder</h3><p>No files or folders here</p></div>';
+        }
+        return;
+      }
+
+      let html = '<div class="file-grid">';
+
+      // Render folders
+      for (const folder of folders) {
+        html += `
+          <div class="file-item" data-type="folder" data-key="${folder.path}">
+            <div class="file-icon">📁</div>
+            <div class="file-name">${folder.name}</div>
+          </div>
+        `;
+      }
+
+      // Render files
+      for (const file of files) {
+        const isSelected = selectedFiles.has(file.key);
+        const isImage = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg'].includes(file.extension);
+
+        html += `
+          <div class="file-item ${isSelected ? 'selected' : ''}" data-type="file" data-key="${file.key}" data-name="${file.name}" data-size="${file.size}" data-modified="${file.lastModified}">
+            <div class="file-checkbox"></div>
+            ${isImage ? `<img class="file-thumbnail" data-key="${file.key}" src="" alt="">` : `<div class="file-icon">${getFileIcon(file.extension)}</div>`}
+            <div class="file-name">${file.name}</div>
+            <div class="file-meta">${formatBytes(file.size)}</div>
+          </div>
+        `;
+      }
+
+      html += '</div>';
+      elements.fileList.innerHTML = html;
+
+      // Load thumbnails for images
+      elements.fileList.querySelectorAll('.file-thumbnail').forEach(async (img) => {
+        const key = img.dataset.key;
+        const result = await window.api.getPreviewUrl(key);
+        if (result.success) {
+          img.src = result.url;
+        }
+      });
+
+      // Event listeners
+      elements.fileList.querySelectorAll('.file-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+          const type = item.dataset.type;
+          const key = item.dataset.key;
+
+          if (e.target.classList.contains('file-checkbox')) {
+            e.stopPropagation();
+            if (type === 'file') {
+              if (selectedFiles.has(key)) {
+                selectedFiles.delete(key);
+                item.classList.remove('selected');
+              } else {
+                selectedFiles.add(key);
+                item.classList.add('selected');
+              }
+              updateSelection();
+            }
+            return;
+          }
+
+          if (type === 'folder') {
+            loadFolder(key);
+          } else {
+            showPreview({
+              key: key,
+              name: item.dataset.name,
+              size: parseInt(item.dataset.size),
+              lastModified: item.dataset.modified
+            });
+          }
+        });
+      });
+    }
+
+    async function showPreview(file) {
+      currentPreviewFile = file;
+      elements.previewPanel.classList.remove('hidden');
+
+      const extension = file.name.split('.').pop().toLowerCase();
+      const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(extension);
+
+      let html = '';
+
+      if (isImage) {
+        const result = await window.api.getPreviewUrl(file.key);
+        if (result.success) {
+          html += `<img class="preview-image" src="${result.url}" alt="${file.name}">`;
+        }
+      }
+
+      html += `
+        <div class="preview-info">
+          <div class="preview-info-item">
+            <span class="preview-info-label">Name</span>
+            <span class="preview-info-value">${file.name}</span>
+          </div>
+          <div class="preview-info-item">
+            <span class="preview-info-label">Path</span>
+            <span class="preview-info-value">${file.key}</span>
+          </div>
+          <div class="preview-info-item">
+            <span class="preview-info-label">Size</span>
+            <span class="preview-info-value">${formatBytes(file.size)}</span>
+          </div>
+          <div class="preview-info-item">
+            <span class="preview-info-label">Last Modified</span>
+            <span class="preview-info-value">${new Date(file.lastModified).toLocaleString()}</span>
+          </div>
+        </div>
+      `;
+
+      elements.previewContent.innerHTML = html;
+    }
+
+    function updateSelection() {
+      const count = selectedFiles.size;
+      elements.selectedCount.textContent = count;
+
+      if (count > 0) {
+        elements.selectionBar.classList.remove('hidden');
+      } else {
+        elements.selectionBar.classList.add('hidden');
+      }
+    }
+
+    function getFileIcon(extension) {
+      const icons = {
+        '.jpg': '🖼️', '.jpeg': '🖼️', '.png': '🖼️', '.gif': '🖼️', '.webp': '🖼️', '.svg': '🖼️',
+        '.mp4': '🎬', '.mov': '🎬', '.avi': '🎬', '.webm': '🎬',
+        '.mp3': '🎵', '.wav': '🎵', '.ogg': '🎵',
+        '.pdf': '📄', '.doc': '📝', '.docx': '📝', '.txt': '📝',
+        '.zip': '📦', '.tar': '📦', '.gz': '📦',
+        '.json': '📋', '.xml': '📋', '.csv': '📋'
+      };
+      return icons[extension] || '📄';
+    }
+
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+  </script>
+</body>
+</html>
