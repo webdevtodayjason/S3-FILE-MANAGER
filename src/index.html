@@ -384,6 +384,93 @@
       margin-bottom: 16px;
     }
 
+    .preview-audio {
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .audio-player {
+      background: var(--ds-dark);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .audio-player audio {
+      width: 100%;
+      height: 40px;
+    }
+
+    .audio-waveform {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 60px;
+      margin-bottom: 16px;
+    }
+
+    .audio-waveform .bar {
+      width: 4px;
+      background: var(--ds-accent);
+      border-radius: 2px;
+      animation: audioWave 1s ease-in-out infinite;
+    }
+
+    .audio-waveform .bar:nth-child(1) { height: 20px; animation-delay: 0s; }
+    .audio-waveform .bar:nth-child(2) { height: 35px; animation-delay: 0.1s; }
+    .audio-waveform .bar:nth-child(3) { height: 25px; animation-delay: 0.2s; }
+    .audio-waveform .bar:nth-child(4) { height: 45px; animation-delay: 0.3s; }
+    .audio-waveform .bar:nth-child(5) { height: 30px; animation-delay: 0.4s; }
+    .audio-waveform .bar:nth-child(6) { height: 50px; animation-delay: 0.5s; }
+    .audio-waveform .bar:nth-child(7) { height: 35px; animation-delay: 0.6s; }
+    .audio-waveform .bar:nth-child(8) { height: 25px; animation-delay: 0.7s; }
+    .audio-waveform .bar:nth-child(9) { height: 40px; animation-delay: 0.8s; }
+    .audio-waveform .bar:nth-child(10) { height: 20px; animation-delay: 0.9s; }
+
+    .audio-waveform.paused .bar {
+      animation: none;
+      background: var(--ds-light-gray);
+    }
+
+    @keyframes audioWave {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.5); }
+    }
+
+    .audio-filename {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .audio-icon {
+      text-align: center;
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .preview-video {
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      background: #000;
+    }
+
+    .video-player {
+      background: var(--ds-dark);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .video-player video {
+      width: 100%;
+      border-radius: 8px;
+    }
+
     .preview-info {
       display: flex;
       flex-direction: column;
@@ -1156,6 +1243,8 @@
 
       const extension = file.name.split('.').pop().toLowerCase();
       const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(extension);
+      const isAudio = ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'wma', 'aiff'].includes(extension);
+      const isVideo = ['mp4', 'mov', 'avi', 'webm', 'mkv', 'm4v', 'wmv', 'flv'].includes(extension);
 
       let html = '';
 
@@ -1163,6 +1252,44 @@
         const result = await window.api.getPreviewUrl(file.key);
         if (result.success) {
           html += `<img class="preview-image" src="${result.url}" alt="${file.name}">`;
+        }
+      } else if (isVideo) {
+        const result = await window.api.getPreviewUrl(file.key);
+        if (result.success) {
+          html += `
+            <div class="video-player">
+              <video controls class="preview-video" id="videoPlayer">
+                <source src="${result.url}" type="video/${extension === 'mov' ? 'quicktime' : extension}">
+                Your browser does not support the video element.
+              </video>
+            </div>
+          `;
+        }
+      } else if (isAudio) {
+        const result = await window.api.getPreviewUrl(file.key);
+        if (result.success) {
+          html += `
+            <div class="audio-player">
+              <div class="audio-icon">🎧</div>
+              <div class="audio-filename">${file.name}</div>
+              <div class="audio-waveform paused" id="audioWaveform">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+              </div>
+              <audio controls class="preview-audio" id="audioPlayer">
+                <source src="${result.url}" type="audio/${extension === 'mp3' ? 'mpeg' : extension}">
+                Your browser does not support the audio element.
+              </audio>
+            </div>
+          `;
         }
       }
 
@@ -1188,6 +1315,15 @@
       `;
 
       elements.previewContent.innerHTML = html;
+
+      // Setup audio waveform animation
+      const audioPlayer = document.getElementById('audioPlayer');
+      const waveform = document.getElementById('audioWaveform');
+      if (audioPlayer && waveform) {
+        audioPlayer.addEventListener('play', () => waveform.classList.remove('paused'));
+        audioPlayer.addEventListener('pause', () => waveform.classList.add('paused'));
+        audioPlayer.addEventListener('ended', () => waveform.classList.add('paused'));
+      }
     }
 
     function updateSelection() {

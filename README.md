@@ -27,7 +27,9 @@
 ## Features
 
 - **Browse S3 Buckets** - Navigate through folders and files with an intuitive file browser interface
-- **File Preview** - Preview images directly in the app with signed URLs
+- **File Preview** - Preview images, videos, and audio files directly in the app
+- **Audio Player** - Built-in audio player with animated waveform visualization for call recordings
+- **Video Player** - Native video playback for MP4, MOV, WebM, and more
 - **Upload Files** - Upload single or multiple files to any folder
 - **Create Folders** - Organize your bucket with new folders
 - **Search** - Quickly find files and folders with real-time search filtering
